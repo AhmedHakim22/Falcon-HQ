@@ -1,3 +1,7 @@
+> **Outdated (superseded 2026-12-24).** The verdict below was wrong. Until `supabase/migrations/002_lockdown.sql`
+> has been run, the original tables accept anonymous reads, and XP rows never reached the database.
+> Current rules: `supabase/migrations/`. Launch order: `docs/LAUNCH.md`. Tests: `npm test`.
+
 # Stage 11: Security Audit & Pre-Release Checklist
 
 **Document Path:** `security/security-audit.md`  

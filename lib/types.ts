@@ -24,6 +24,7 @@ export type IdeaStatus =
   | 'scripting' 
   | 'action_plan' 
   | 'ready_to_film' 
+  | 'filmed' 
   | 'published' 
   | 'archived';
 
@@ -45,8 +46,9 @@ export interface Idea {
   notes?: string;
   creatorName: string;
   assigneeName?: string;
-  voiceNoteBase64?: string;
-  voiceNoteDuration?: number;
+  voicePath?: string; // object name inside the private voice-notes bucket
+  voiceDuration?: number;
+  plannedPublishDate?: string; // YYYY-MM-DD
   
   // Priority Ratings (1-5)
   goalFitScore?: number;
@@ -55,7 +57,6 @@ export interface Idea {
   easeScore?: number;
   totalPriorityScore?: number | null; // NULL if unrated
   
-  scriptIds?: string[];
   isDeleted?: boolean;
   deletedAt?: string;
   createdAt: string;
@@ -89,7 +90,6 @@ export interface Script {
   reviewerName?: string;
   estimatedDurationSeconds: number;
   wordCount: number;
-  lockedBy?: string | null;
   isDeleted?: boolean;
   deletedAt?: string;
   createdAt: string;
@@ -98,7 +98,7 @@ export interface Script {
 
 export interface BusinessOutcome {
   id: string;
-  scriptId: string;
+  scriptId?: string;
   ideaTitle: string;
   publishedUrl?: string;
   ordersAttributed: number;
@@ -118,11 +118,14 @@ export interface XpEvent {
     | 'script_completed' 
     | 'script_approved' 
     | 'video_filmed' 
+    | 'video_published' 
     | 'outcome_recorded'
     | 'task_completed'
     | 'manual_adjustment';
   xpAmount: number;
   description: string;
+  sourceKey?: string; // unique per real achievement, so it is paid once
+  memberName?: string;
   createdAt: string;
 }
 
@@ -159,6 +162,7 @@ export interface OperationalTask {
   isDeleted?: boolean;
   deletedAt?: string;
   createdAt: string;
+  updatedAt: string;
   completedAt?: string;
 }
 
@@ -169,13 +173,14 @@ export interface ChatThought {
   id: string;
   sender: 'أحمد' | 'معاذ';
   text?: string;
-  audioBase64?: string;
-  audioDuration?: number;
+  voicePath?: string;
+  voiceDuration?: number;
   convertedTo?: {
     type: 'idea' | 'task' | 'script';
     title: string;
   };
   createdAt: string;
+  updatedAt: string;
 }
 
 // -----------------------------------------------------------------------------
@@ -184,5 +189,13 @@ export interface ChatThought {
 export interface PerformanceConfig {
   weeklyTargetXp: number;
   egpPer10Xp: number;
-  lastResetDate: string;
+  lastResetDate?: string;
+  streakOverride?: number; // undefined = computed from real activity
+}
+
+export type MemberName = 'أحمد' | 'معاذ';
+
+export interface VoiceClip {
+  blob: Blob;
+  duration: number;
 }

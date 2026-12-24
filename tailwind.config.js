@@ -1,50 +1,28 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
+// Colours are roles, defined once for light and dark in app/globals.css.
 module.exports = {
   darkMode: 'class',
-  content: [
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./lib/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
   theme: {
+    colors: {
+      transparent: 'transparent', current: 'currentColor', white: '#fff', black: '#000',
+      frame: token('frame'), page: token('page'), card: token('card'), sunk: token('sunk'), line: token('line'),
+      ink: token('ink'), soft: token('soft'),
+      // brand: fills with white text on top. The -ink versions are for text.
+      brand: { DEFAULT: token('brand'), dark: token('brand-dark'), ink: token('brand-ink'), tint: token('brand-tint') },
+      money: { ink: token('money-ink'), tint: token('money-tint') },
+      warn: { ink: token('warn-ink'), tint: token('warn-tint') },
+    },
+    // Radius follows size: small things 6, controls 8, cards 12, dialogs 16.
+    borderRadius: { none: '0', sm: '4px', DEFAULT: '6px', md: '8px', lg: '12px', xl: '16px', case: '28px', full: '9999px' },
+    fontSize: {
+      xs: ['0.8125rem', '1.25rem'], sm: ['0.9375rem', '1.5rem'], base: ['1rem', '1.65rem'], lg: ['1.1875rem', '1.75rem'],
+      xl: ['1.5rem', '2.1rem'], '2xl': ['2rem', '2.7rem'], '3xl': ['2.75rem', '3.6rem'],
+    },
     extend: {
-      colors: {
-        sand: {
-          50: '#FCFAF7',
-          100: '#F8F5F0', // Falcon primary warm canvas background
-          200: '#EFEAE1',
-          300: '#E4DDD0',
-          400: '#D5CABE',
-          500: '#C2B3A3',
-          border: '#E8E3DA',
-        },
-        falcon: {
-          50: '#FEE2E2',
-          100: '#FCA5A5',
-          500: '#EF4444',
-          600: '#D32F2F', // Falcon brand primary crimson
-          700: '#B71C1C',
-          800: '#991B1B',
-          900: '#7F1D1D',
-        },
-        charcoal: {
-          DEFAULT: '#1C1917',
-          muted: '#78716C',
-        },
-        gold: {
-          DEFAULT: '#D97706',
-          light: '#FEF3C7',
-          dark: '#B45309',
-        },
-      },
-      borderRadius: {
-        '3xl': '1.5rem', // 24px Bento radius
-        '4xl': '2rem',
-      },
-      fontFamily: {
-        sans: ['Readex Pro', 'Cairo', 'system-ui', 'sans-serif'],
-      },
+      fontFamily: { sans: ['var(--font-body)', 'system-ui', 'sans-serif'], display: ['var(--font-display)', 'var(--font-body)', 'sans-serif'] },
     },
   },
   plugins: [],

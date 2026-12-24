@@ -47,7 +47,7 @@ export function getWeekInfo(offset: number = 0): WeekInfo {
   else if (offset > 1) label = `بعد ${offset} أسابيع`;
   else label = `قبل ${Math.abs(offset)} أسابيع`;
 
-  const rangeStr = `${sat.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })} - ${fri.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  const rangeStr = `${sat.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' })} - ${fri.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric' })}`;
 
   return { key, label, rangeStr, startDate: sat, endDate: fri, offset };
 }
@@ -63,3 +63,10 @@ export const ARABIC_DAYS = [
 ] as const;
 
 export type ArabicDay = typeof ARABIC_DAYS[number];
+
+/** A daily routine is only "done" on the day it was ticked; tomorrow it starts over. */
+export function todayView<T extends { category: string; status: string; completedAt?: string }>(task: T, now: Date = new Date()): T {
+  if (task.category !== 'daily_recurring' || task.status === 'todo') return task;
+  const doneToday = task.status === 'done' && !!task.completedAt && formatLocalDate(new Date(task.completedAt)) === formatLocalDate(now);
+  return doneToday ? task : { ...task, status: 'todo' };
+}

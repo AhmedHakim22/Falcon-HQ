@@ -4,138 +4,132 @@ export interface FrameworkBlueprint {
   id: ScriptFramework;
   name: string;
   tagline: string;
-  recommendedFor: string;
   sections: Omit<FrameworkSection, 'id' | 'content'>[];
 }
 
 export const FRAMEWORKS: Record<ScriptFramework, FrameworkBlueprint> = {
   AIDA: {
     id: 'AIDA',
-    name: 'طريقة الانتباه والرغبة (AIDA)',
-    tagline: 'الأسرع والأقوى لفيديوهات الريلز والبيع المباشر',
-    recommendedFor: 'فيديوهات المنتجات، العروض الخاصة، والجرابات ذات المظهر الجذاب',
+    name: 'AIDA',
+    tagline: 'للريلز القصيرة والبيع المباشر',
     sections: [
       {
         key: 'attention',
-        label: 'الانتباه (الهوك - Hook)',
+        label: 'الهوك',
         prompt: 'إيه أول 3 ثواني اللي هيخلوا العميل يوقف سكرول فوراً؟ (صوت خبطة، سؤال صادم، مقارنة بصرية)',
       },
       {
         key: 'interest',
-        label: 'الاهتمام (Interest)',
+        label: 'الاهتمام',
         prompt: 'إيه المشكلة الشائعة أو الميزة المثيرة؟ (مثال: ليه الجرابات الشفافة بتصفر بسرعة؟)',
       },
       {
         key: 'desire',
-        label: 'الرغبة (Desire)',
+        label: 'الرغبة',
         prompt: 'ورّيه جراب فالكون وحسسه بالفرق! (مقاومة الصدمات، الملمس، الليزر، الشكل الفخم)',
       },
       {
         key: 'action',
-        label: 'الإجراء (Call to Action)',
+        label: 'الطلب',
         prompt: 'اطلب منه خطوة واحدة محددة بدون تردد (مثال: اطلب تصميمك بخصم 15% من لينك البايو)',
       },
     ],
   },
   PASTOR: {
     id: 'PASTOR',
-    name: 'طريقة حل المشكلة والتحول (PASTOR)',
-    tagline: 'الأفضل للفيديوهات التي تعالج مشكلة مزعجة لدى العميل',
-    recommendedFor: 'حماية الموبايل من الكسر، اصفرار الجرابات، سوء جودة الطباعة',
+    name: 'PASTOR',
+    tagline: 'لما الفيديو بيحل مشكلة عند العميل',
     sections: [
       {
         key: 'problem',
-        label: 'المشكلة (Problem)',
+        label: 'المشكلة',
         prompt: 'حدد المشكلة اللي بتوجع العميل بالظبط (الموبايل وقع والشاشة اتكسرت؟)',
       },
       {
         key: 'amplify',
-        label: 'التضخيم (Amplify)',
+        label: 'كبّر المشكلة',
         prompt: 'تكلفة تصليح الشاشة 6000 جنيه علشان جراب رخيص بـ 50 جنيه!',
       },
       {
         key: 'story',
-        label: 'القصة والحل (Story & Transformation)',
+        label: 'القصة والحل',
         prompt: 'إزاي فالكون صممت كفر بطبقات ممتصة للصدمات لحماية حقيقية',
       },
       {
         key: 'offer',
-        label: 'العرض (Offer)',
+        label: 'العرض',
         prompt: 'كفر فالكون المخصص + سكرين بروتكتور هدية وضمان ضد الصدمات',
       },
       {
         key: 'response',
-        label: 'الاستجابة (Response)',
+        label: 'الطلب',
         prompt: 'ابعتلنا موديل موبايلك في رسايل الصفحة وهنبعتلك الديزاين خلال 5 دقايق',
       },
     ],
   },
   StoryArc: {
     id: 'StoryArc',
-    name: 'قوس القصة والتجربة (Story Arc)',
-    tagline: 'الأفضل لربط العميل عاطفياً ببراند فالكون وكواليس التصنيع',
-    recommendedFor: 'كواليس الطباعة، قصة عميل طلب تصميم خاص، تطور البراند',
+    name: 'قصة',
+    tagline: 'لحكاية عميل أو كواليس الشغل',
     sections: [
       {
         key: 'character',
-        label: 'البطل / البداية (Character & Setting)',
+        label: 'البطل والبداية',
         prompt: 'عميل دخل قالنا: "معايا صورة لذكرى مهمة ونفسي تفضل معايا في كل حتة"',
       },
       {
         key: 'obstacle',
-        label: 'العقبة والتحدي (Obstacle)',
+        label: 'العقبة',
         prompt: 'الصورة كانت جودتها ضعيفة جداً ومفيش مطبعة عرفت تطلعها مظبوطة',
       },
       {
         key: 'struggle',
-        label: 'المحاولة والحل (Struggle)',
+        label: 'المحاولة',
         prompt: 'فريق تصميم فالكون عاد رسم التفاصيل بالذكاء الاصطناعي وجهز طباعة UV بارزة',
       },
       {
         key: 'resolution',
-        label: 'النتيجة والنهاية (Resolution & CTA)',
+        label: 'النهاية والطلب',
         prompt: 'رياكشن العميل لما استلم الجراب.. ابعتلنا صورتك واعمل جرابك الخاص دلوقتي',
       },
     ],
   },
   THEDOC: {
     id: 'THEDOC',
-    name: 'طريقة الإقناع الشامل (THEDOC Framework)',
-    tagline: 'الأشمل لتفكيك كل الاعتراضات وتأكيد الثقة',
-    recommendedFor: 'الفيديوهات الطويلة نسبياً (60-90 ثانية) وحملات إطلاق المنتجات الجديدة',
+    name: 'THEDOC',
+    tagline: 'للفيديو الطويل، من 60 لـ 90 ثانية، والرد على الاعتراضات',
     sections: [
       {
         key: 'hook',
-        label: 'الهوك (Target Hook)',
+        label: 'الهوك',
         prompt: 'الجملة الافتتاحية اللي بتنادي على العميل المستهدف مباشرة',
       },
       {
         key: 'why',
-        label: 'ليه تسمعني؟ (The Why)',
+        label: 'ليه تسمعني',
         prompt: 'ليه فالكون مختلفة عن أي صفحة جرابات تانية على السوشيال ميديا؟',
       },
       {
         key: 'objections',
-        label: 'تفكيك الاعتراضات (Objections)',
+        label: 'الرد على الاعتراضات',
         prompt: '"طب لو الطباعة قشرت؟ طب لو المقاس مجاش مظبوط؟" الإجابة بالضمان الحقيقي!',
       },
       {
         key: 'benefits',
-        label: 'الفوائد الملموسة (Benefits)',
+        label: 'الفوايد',
         prompt: 'كفر أنيق، خفيف، بيحمي الكاميرا، وبيعبر عن شخصيتك',
       },
       {
         key: 'cta',
-        label: 'الإجراء الأخير (Call to Action)',
+        label: 'الطلب',
         prompt: 'عرض خاص لأول 50 طلب هذا الأسبوع فقط',
       },
     ],
   },
   Freeform: {
     id: 'Freeform',
-    name: 'كتابة حرة سريعة (Freeform)',
-    tagline: 'بدون قيود لأفكار الاسكتشات والتريندات السريعة',
-    recommendedFor: 'تريندات الصوت، الميمز، الفيديوهات العفوية السريعة',
+    name: 'حر',
+    tagline: 'للتريندات والاسكتشات',
     sections: [
       {
         key: 'hook',
@@ -145,7 +139,7 @@ export const FRAMEWORKS: Record<ScriptFramework, FrameworkBlueprint> = {
       {
         key: 'body',
         label: 'أحداث الفيديو',
-        prompt: 'ما يحدث في الفيديو والحوار',
+        prompt: 'إيه اللي بيحصل في الفيديو، والحوار',
       },
       {
         key: 'cta',
@@ -179,4 +173,17 @@ export function formatSpeakingTime(seconds: number): string {
   const mins = Math.floor(seconds / 60);
   const remSec = seconds % 60;
   return `${mins} دقيقة ${remSec > 0 ? `و ${remSec} ثانية` : ''}`;
+}
+
+/** Moves the text to another framework. Every written word is kept. */
+export function moveToFramework(old: FrameworkSection[], framework: ScriptFramework): FrameworkSection[] {
+  const next = getInitialSectionsForFramework(framework);
+  const last = next.length - 1;
+  old.forEach((sec, i) => {
+    const text = sec.content.trim();
+    if (!text) return;
+    const target = i === 0 ? 0 : i === old.length - 1 ? last : Math.min(i, last - 1);
+    next[target].content = next[target].content ? `${next[target].content}\n\n${text}` : text;
+  });
+  return next;
 }

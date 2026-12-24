@@ -1,333 +1,102 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Plus, 
-  Search, 
-  ExternalLink, 
-  Sliders, 
-  FileText, 
-  Trash2, 
-  Edit3, 
-  Mic, 
-  Play, 
-  Pause,
-  AlertTriangle,
-  User,
-  Tag
-} from 'lucide-react';
-import { Idea, IdeaCategory, IdeaType, IdeaStatus, resolveIdeaType } from '@/lib/types';
-import { getPriorityTier } from '@/lib/priority';
+import { ExternalLink, Pencil, Search, Trash2 } from 'lucide-react';
+import type { Idea, IdeaStatus, IdeaType } from '@/lib/types';
+import { resolveIdeaType } from '@/lib/types';
+import { count, num, shortDate } from '@/lib/format';
+import { priorityLabel } from '@/lib/priority';
+import { Choice, Empty, PageHeader, Sheet } from './ui';
+import { VoicePlayer } from './VoicePlayer';
+
+export const IDEA_STATUS: Record<IdeaStatus, string> = {
+  inbox: 'جديدة', evaluating: 'بتتدرس', scripting: 'بيتكتب', action_plan: 'خطة عمل', ready_to_film: 'جاهز للتصوير',
+  filmed: 'مونتاج', published: 'اتنشر', archived: 'مؤرشف',
+};
+export const IDEA_TYPE: Record<IdeaType, string> = { content: 'محتوى', product: 'منتج', problem: 'حل مشكلة' };
 
 interface IdeaBankViewProps {
   ideas: Idea[];
+  scriptedIdeaIds: Set<string>;
   onOpenQuickCapture: () => void;
   onOpenPriorityModal: (idea: Idea) => void;
   onEditIdea: (idea: Idea) => void;
   onStartScriptFromIdea: (idea: Idea) => void;
   onDeleteIdea: (ideaId: string) => void;
-  onUpdateStatus: (ideaId: string, status: IdeaStatus) => void;
-  currentUser: string;
 }
 
-export function IdeaBankView({
-  ideas,
-  onOpenQuickCapture,
-  onOpenPriorityModal,
-  onEditIdea,
-  onStartScriptFromIdea,
-  onDeleteIdea,
-  onUpdateStatus,
-  currentUser,
-}: IdeaBankViewProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedType, setSelectedType] = useState<string>('all');
-  const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
-  const [confirmDeleteIdeaId, setConfirmDeleteIdeaId] = useState<string | null>(null);
+export function IdeaBankView({ ideas, scriptedIdeaIds, onOpenQuickCapture, onOpenPriorityModal, onEditIdea, onStartScriptFromIdea, onDeleteIdea }: IdeaBankViewProps) {
+  const [query, setQuery] = useState('');
+  const [type, setType] = useState<'all' | IdeaType>('all');
+  const [status, setStatus] = useState<'all' | IdeaStatus>('all');
+  const [sort, setSort] = useState<'new' | 'score' | 'unrated'>('new');
 
-  // Active (non-deleted) ideas
-  const activeIdeas = ideas.filter((i) => !i.isDeleted);
-
-  const filteredIdeas = activeIdeas.filter((idea) => {
-    const matchesSearch = 
-      idea.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (idea.notes && idea.notes.toLowerCase().includes(searchQuery.toLowerCase()));
-    const type = resolveIdeaType(idea);
-    const matchesType = selectedType === 'all' || type === selectedType;
-    return matchesSearch && matchesType;
-  });
-
-  const handleToggleAudio = (id: string, base64: string) => {
-    if (playingAudioId === id) {
-      setPlayingAudioId(null);
-    } else {
-      const audio = new Audio(base64);
-      audio.onended = () => setPlayingAudioId(null);
-      audio.play();
-      setPlayingAudioId(id);
-    }
-  };
-
-  const handleConfirmDelete = () => {
-    if (confirmDeleteIdeaId) {
-      onDeleteIdea(confirmDeleteIdeaId);
-      setConfirmDeleteIdeaId(null);
-    }
-  };
+  const active = ideas.filter((i) => !i.isDeleted);
+  const q = query.trim().toLowerCase();
+  const shown = active
+    .filter((i) => (!q || i.title.toLowerCase().includes(q) || i.notes?.toLowerCase().includes(q))
+      && (type === 'all' || resolveIdeaType(i) === type)
+      && (status === 'all' ? i.status !== 'archived' : i.status === status))
+    .sort((a, b) =>
+      sort === 'score' ? (b.totalPriorityScore ?? -1) - (a.totalPriorityScore ?? -1)
+      : sort === 'unrated' ? Number(!!a.totalPriorityScore) - Number(!!b.totalPriorityScore)
+      : b.createdAt.localeCompare(a.createdAt));
+  const filtered = !!q || type !== 'all' || status !== 'all';
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      
-      {/* Header bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-black text-charcoal dark:text-stone-100">
-              بنك أفكار فالكون
-            </h2>
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-falcon-50 dark:bg-falcon-950/60 text-falcon-600 dark:text-falcon-400 border border-falcon-200 dark:border-falcon-900">
-              {activeIdeas.length} أفكار
-            </span>
+    <>
+      <PageHeader title="الأفكار" note={count(active.length, 'فكرة واحدة', 'فكرتين', 'أفكار')} />
+      <Sheet>
+        <div className="flex flex-wrap gap-2 mb-5">
+          <div className="relative w-full md:w-72">
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-soft pointer-events-none" />
+            <input type="search" dir="auto" aria-label="دور في الأفكار" placeholder="دور في الأفكار" value={query} onChange={(e) => setQuery(e.target.value)} className="field ps-9" />
           </div>
-          <p className="text-xs sm:text-sm text-charcoal-muted dark:text-stone-400 mt-1">
-            تصنيف وفلترة الأفكار (منتجات، محتوى، حل مشاكل) وتحديد الأولويات بدون اقتصاص للعناوين
-          </p>
+          <Choice label="النوع" value={type} onChange={setType} options={[['all', 'الكل'], ['content', 'محتوى'], ['product', 'منتج'], ['problem', 'حل مشكلة']]} />
+          <select aria-label="المرحلة" value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="field w-auto">
+            <option value="all">كل المراحل</option>
+            {(Object.keys(IDEA_STATUS) as IdeaStatus[]).map((k) => <option key={k} value={k}>{IDEA_STATUS[k]}</option>)}
+          </select>
+          <select aria-label="الترتيب" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="field w-auto">
+            <option value="new">الأحدث الأول</option>
+            <option value="score">الأقوى الأول</option>
+            <option value="unrated">اللي ماتقيمتش الأول</option>
+          </select>
         </div>
 
-        <button
-          onClick={onOpenQuickCapture}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-falcon-600 hover:bg-falcon-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-falcon-600/20 active:scale-95 transition-all"
-        >
-          <Plus className="w-4 h-4 stroke-[3]" />
-          <span>فكرة جديدة</span>
-        </button>
-      </div>
+        {shown.length === 0 && (filtered
+          ? <Empty text="مفيش فكرة بالمواصفات دي." action="اعرض كل الأفكار" onAction={() => { setQuery(''); setType('all'); setStatus('all'); }} />
+          : <Empty text="لسه مفيش أفكار." action="سجل أول فكرة" onAction={onOpenQuickCapture} />)}
 
-      {/* Search and Tag Filter Bar (Point 11: الفلترة حسب مسار الفكرة) */}
-      <div className="bento-card p-4 flex flex-col md:flex-row items-center gap-3">
-        {/* Search Input */}
-        <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 text-charcoal-muted absolute start-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            dir="auto"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ابحث في عناوين الأفكار أو الملاحظات..."
-            className="w-full ps-10 pe-4 py-2 rounded-2xl bg-sand-50 dark:bg-stone-800 border border-sand-border dark:border-stone-700 text-xs sm:text-sm text-charcoal dark:text-stone-100 outline-none focus:border-falcon-600 transition-all placeholder:text-charcoal-muted/60"
-          />
-        </div>
-
-        {/* Type Filter Pills (منتج / محتوى / حل مشكلة) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
-          {[
-            { id: 'all', label: 'كل المسارات' },
-            { id: 'product', label: '📱 أفكار منتجات' },
-            { id: 'content', label: '🎬 أفكار محتوى' },
-            { id: 'problem', label: '🛠️ حل مشاكل' },
-          ].map((type) => (
-            <button
-              key={type.id}
-              onClick={() => setSelectedType(type.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                selectedType === type.id
-                  ? 'bg-falcon-600 text-white shadow-xs'
-                  : 'bg-sand-50 dark:bg-stone-800 text-charcoal-muted dark:text-stone-300 hover:bg-sand-200 dark:hover:bg-stone-700'
-              }`}
-            >
-              {type.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Ideas Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filteredIdeas.map((idea) => {
-          const tier = getPriorityTier(idea.totalPriorityScore ?? null);
-          const currentType = resolveIdeaType(idea);
-          const typeLabel = 
-            currentType === 'product' ? '📱 أفكار منتجات' :
-            currentType === 'problem' ? '🛠️ حل مشاكل' : '🎬 أفكار محتوى';
-          
-          return (
-            <div
-              key={idea.id}
-              className="bento-card p-5 sm:p-6 flex flex-col justify-between hover:border-falcon-200 dark:hover:border-stone-600 transition-all group"
-            >
-              <div>
-                {/* Card Top: Type Tag & Priority Badge */}
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                    currentType === 'product'
-                      ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900'
-                      : currentType === 'problem'
-                      ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-900'
-                      : 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-900'
-                  }`}>
-                    {typeLabel}
-                  </span>
-
-                  <button
-                    onClick={() => onOpenPriorityModal(idea)}
-                    className={`text-[11px] px-2.5 py-0.5 rounded-full border transition-all hover:scale-105 font-bold ${tier.badgeClass}`}
-                    title="اضغط لتقييم الأولوية"
-                  >
-                    {tier.label}
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((idea) => {
+            const score = idea.totalPriorityScore;
+            return (
+              <li key={idea.id} className="card p-4 flex flex-col">
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="text-base break-words min-w-0">{idea.title}</h2>
+                  <button onClick={() => onOpenPriorityModal(idea)} aria-label={score ? `التقييم ${num(score)} من 100، عدّله` : 'قيّم الفكرة'} title={priorityLabel(score)}
+                    className={`shrink-0 grid place-items-center min-w-11 h-11 px-2 rounded-md font-display font-bold ${
+                      !score ? 'border border-dashed border-soft text-xs font-medium text-soft hover:text-ink' : score >= 80 ? 'bg-brand text-white text-lg' : 'bg-sunk text-ink text-lg'}`}>
+                    {score ? num(score) : 'قيّم'}
                   </button>
                 </div>
-
-                {/* Title (Point 1: العنوان يظهر بالكامل دون أي اقتصاص) */}
-                <h3 className="text-sm sm:text-base font-extrabold text-charcoal dark:text-stone-100 leading-snug break-words whitespace-normal">
-                  {idea.title}
-                </h3>
-
-                {/* Notes (Full or wrap) */}
-                {idea.notes && (
-                  <p className="text-xs text-charcoal-muted dark:text-stone-400 mt-2.5 leading-relaxed bg-sand-50 dark:bg-stone-800/80 p-2.5 rounded-xl border border-sand-border dark:border-stone-700/80 break-words whitespace-pre-wrap">
-                    {idea.notes}
-                  </p>
-                )}
-
-                {/* Voice Note Player (Point 10) */}
-                {idea.voiceNoteBase64 && (
-                  <div className="mt-3 flex items-center gap-2 p-2 rounded-xl bg-falcon-50/60 dark:bg-falcon-950/40 border border-falcon-100 dark:border-falcon-900 text-falcon-700 dark:text-falcon-400 text-xs font-bold">
-                    <button
-                      onClick={() => handleToggleAudio(idea.id, idea.voiceNoteBase64!)}
-                      className="w-7 h-7 rounded-full bg-falcon-600 text-white flex items-center justify-center hover:scale-105 transition-transform"
-                    >
-                      {playingAudioId === idea.id ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 mr-0.5" />}
-                    </button>
-                    <span>تسجيل صوتي مرفق بالفكرة</span>
-                  </div>
-                )}
-
-                {/* External Link */}
-                {idea.sourceUrl && (
-                  <div className="mt-3">
-                    <a
-                      href={idea.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-falcon-600 dark:text-falcon-400 font-semibold hover:underline"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                      <span>رابط المصدر</span>
-                    </a>
-                  </div>
-                )}
-              </div>
-
-              {/* Card Footer: Creator info & Actions */}
-              <div className="mt-5 pt-3.5 border-t border-sand-border dark:border-stone-800 flex items-center justify-between gap-2">
-                {/* Creator (Point 2) */}
-                <div className="flex items-center gap-1 text-[11px] text-charcoal-muted dark:text-stone-400">
-                  <User className="w-3 h-3 text-falcon-600" />
-                  <span>{idea.creatorName}</span>
-                  {idea.assigneeName && (
-                    <span className="text-[10px] text-stone-400">➔ {idea.assigneeName}</span>
-                  )}
+                {idea.notes && <p className="mt-2 text-soft whitespace-pre-line break-words line-clamp-4">{idea.notes}</p>}
+                {idea.voicePath && <div className="mt-3"><VoicePlayer path={idea.voicePath} duration={idea.voiceDuration} /></div>}
+                {idea.sourceUrl && <a href={idea.sourceUrl} target="_blank" rel="noopener noreferrer" className="btn-text mt-1 self-start"><ExternalLink className="w-4 h-4" />افتح المصدر</a>}
+                <p className="mt-3 mb-3 text-xs text-soft">
+                  {IDEA_TYPE[resolveIdeaType(idea)]}، {IDEA_STATUS[idea.status]}. {idea.creatorName}{idea.assigneeName && idea.assigneeName !== idea.creatorName ? `، والتنفيذ على ${idea.assigneeName}` : ''}، {shortDate(idea.createdAt)}
+                </p>
+                <div className="mt-auto flex items-center gap-1 pt-3 border-t border-line">
+                  <button onClick={() => onStartScriptFromIdea(idea)} className="btn-quiet flex-1">{scriptedIdeaIds.has(idea.id) ? 'افتح السكريبت' : 'اكتب السكريبت'}</button>
+                  <button onClick={() => onEditIdea(idea)} className="btn-icon" aria-label="عدّل الفكرة" title="عدّل"><Pencil className="w-4 h-4" /></button>
+                  <button onClick={() => onDeleteIdea(idea.id)} className="btn-icon" aria-label="انقل الفكرة للسلة" title="للسلة"><Trash2 className="w-4 h-4" /></button>
                 </div>
-
-                <div className="flex items-center gap-1.5">
-                  {/* Edit Idea Button (Point 7) */}
-                  <button
-                    onClick={() => onEditIdea(idea)}
-                    className="p-1.5 rounded-xl text-charcoal-muted hover:text-charcoal dark:text-stone-400 dark:hover:text-stone-100 hover:bg-sand-100 dark:hover:bg-stone-800 transition-colors"
-                    title="تعديل الفكرة"
-                  >
-                    <Edit3 className="w-4 h-4" />
-                  </button>
-
-                  {/* Priority Slider Button */}
-                  <button
-                    onClick={() => onOpenPriorityModal(idea)}
-                    className="p-1.5 rounded-xl text-charcoal-muted hover:text-charcoal dark:text-stone-400 dark:hover:text-stone-100 hover:bg-sand-100 dark:hover:bg-stone-800 transition-colors"
-                    title="تقييم الأولوية"
-                  >
-                    <Sliders className="w-4 h-4" />
-                  </button>
-
-                  {/* Delete Button (Triggers Confirmation) (Point 4) */}
-                  <button
-                    onClick={() => setConfirmDeleteIdeaId(idea.id)}
-                    className="p-1.5 rounded-xl text-charcoal-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
-                    title="حذف الفكرة"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-
-                  {/* Start Script Button */}
-                  <button
-                    onClick={() => onStartScriptFromIdea(idea)}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-falcon-600 hover:bg-falcon-700 text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>سكريبت</span>
-                  </button>
-                </div>
-              </div>
-
-            </div>
-          );
-        })}
-      </div>
-
-      {filteredIdeas.length === 0 && (
-        <div className="bento-card p-12 text-center max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-3xl bg-sand-100 dark:bg-stone-800 text-charcoal-muted flex items-center justify-center mx-auto mb-3">
-            <Search className="w-6 h-6" />
-          </div>
-          <h3 className="text-base font-bold text-charcoal dark:text-stone-100">
-            مفيش أفكار مطابقة للبحث
-          </h3>
-          <p className="text-xs text-charcoal-muted dark:text-stone-400 mt-1">
-            جرّب تغيير كلمات البحث أو سجل فكرة جديدة الآن!
-          </p>
-          <button
-            onClick={onOpenQuickCapture}
-            className="mt-4 px-4 py-2 rounded-2xl bg-falcon-600 text-white text-xs font-bold"
-          >
-            سجل فكرة جديدة
-          </button>
-        </div>
-      )}
-
-      {/* Delete Confirmation Modal (Point 4) */}
-      {confirmDeleteIdeaId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div 
-            className="bg-white dark:bg-stone-900 border border-sand-border dark:border-stone-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-950/60 text-red-600 flex items-center justify-center mx-auto mb-3">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-bold text-charcoal dark:text-stone-100">
-              نقل الفكرة لسلة المهملات؟
-            </h3>
-            <p className="text-xs text-charcoal-muted dark:text-stone-400 mt-1.5 leading-relaxed">
-              سيتم نقل الفكرة إلى سلة المهملات، ويمكنك استعادتها في أي وقت أو التراجع فوراً.
-            </p>
-
-            <div className="flex items-center justify-center gap-2 mt-5">
-              <button
-                onClick={() => setConfirmDeleteIdeaId(null)}
-                className="px-4 py-2 rounded-xl border border-sand-border dark:border-stone-700 text-xs font-bold text-charcoal dark:text-stone-300"
-              >
-                إلغاء
-              </button>
-              <button
-                onClick={handleConfirmDelete}
-                className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md transition-colors"
-              >
-                نقل للمهملات
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-    </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Sheet>
+    </>
   );
 }

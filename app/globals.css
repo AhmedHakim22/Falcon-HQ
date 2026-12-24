@@ -4,101 +4,90 @@
 
 @layer base {
   :root {
-    --font-readex: 'Readex Pro', 'Cairo', system-ui, sans-serif;
+    --frame: 212 51 28; /* the case around the screen */
+    --page: 243 242 239;
+    --card: 255 255 255;
+    --sunk: 235 234 229;
+    --line: 220 218 211;
+    --ink: 29 27 25;
+    --soft: 100 96 89;
+    --brand: 212 51 28; /* the red of the falcon mark, darkened until white text is readable on it */
+    --brand-dark: 176 38 18;
+    --brand-ink: 184 41 20;
+    --brand-tint: 251 232 227;
+    --money-ink: 27 109 66;
+    --money-tint: 225 240 231;
+    --warn-ink: 135 84 0;
+    --warn-tint: 251 239 214;
+    color-scheme: light;
+  }
+  .dark {
+    --frame: 150 33 16;
+    --page: 23 22 20;
+    --card: 33 31 29;
+    --sunk: 45 42 39;
+    --line: 60 56 52;
+    --ink: 242 240 236;
+    --soft: 174 169 160;
+    --brand: 204 48 26;
+    --brand-dark: 224 62 38;
+    --brand-ink: 255 138 116;
+    --brand-tint: 66 30 23;
+    --money-ink: 116 204 155;
+    --money-tint: 27 52 39;
+    --warn-ink: 230 182 98;
+    --warn-tint: 58 46 23;
+    color-scheme: dark;
   }
 
-  body {
-    background-color: #F8F5F0;
-    color: #1C1917;
-    font-family: var(--font-readex);
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-  }
-
-  input, textarea {
-    user-select: text;
-  }
+  html { scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { @apply bg-frame text-ink font-sans text-sm; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { @apply font-display font-semibold; text-wrap: balance; }
+  button, select, label[for], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid rgb(var(--brand-ink)); outline-offset: 2px; }
+  ::placeholder { color: rgb(var(--soft)); opacity: 0.85; }
+  /* An empty dir=auto field counts as English and pushes its placeholder left. */
+  [dir='auto']:placeholder-shown { direction: rtl; }
+  ::selection { background: rgb(var(--brand) / 0.2); }
 }
 
-/* Custom soft scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+@layer components {
+  .card { @apply bg-card border border-line rounded-lg; }
 
-::-webkit-scrollbar-track {
-  background: #F8F5F0;
-}
+  .btn { @apply inline-flex items-center justify-center gap-2 h-11 md:h-10 px-4 rounded-md text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-45; }
+  .btn-primary { @apply btn bg-brand text-white enabled:hover:bg-brand-dark; }
+  .btn-quiet { @apply btn border border-line bg-card text-ink enabled:hover:bg-sunk; }
+  /* On the red frame */
+  .btn-solid { @apply btn bg-white text-[#a82813] enabled:hover:bg-white/90; }
+  .btn-outline { @apply btn border border-white/60 text-white enabled:hover:bg-white/15; }
+  .on-frame :focus-visible { outline-color: #fff; }
 
-::-webkit-scrollbar-thumb {
-  background: #D5CABE;
-  border-radius: 9999px;
-}
+  .btn-text { @apply inline-flex items-center gap-1 min-h-11 md:min-h-0 text-sm font-medium text-brand-ink hover:underline underline-offset-4; }
+  .btn-icon { @apply inline-flex items-center justify-center h-11 w-11 md:h-9 md:w-9 shrink-0 rounded-md text-soft hover:text-ink hover:bg-sunk transition-colors; }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #C2B3A3;
-}
+  .field { @apply w-full min-h-11 px-3 py-2 rounded-md bg-card border border-line text-base md:text-sm text-ink; }
+  .field:focus { @apply border-brand-ink; outline: 1px solid rgb(var(--brand-ink)); }
+  textarea.field { field-sizing: content; resize: vertical; }
+  .label { @apply block mb-1.5 text-sm font-medium text-ink; }
 
-/* Bento card floating shadow */
-.bento-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E8E3DA;
-  border-radius: 1.5rem; /* 24px */
-  box-shadow: 0 4px 20px -4px rgba(28, 25, 23, 0.04), 0 1px 3px rgba(28, 25, 23, 0.02);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
+  .tag { @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-sunk text-ink; }
 
-.bento-card:hover {
-  box-shadow: 0 10px 25px -4px rgba(28, 25, 23, 0.07), 0 2px 6px rgba(28, 25, 23, 0.03);
-}
-
-/* Dark Mode Overrides (Onyx & Charcoal + Crimson) */
-.dark body {
-  background-color: #121212;
-  color: #F5F5F4;
-}
-
-.dark .bento-card {
-  background-color: #1C1917;
-  border-color: #332E2A;
-  box-shadow: 0 4px 25px -4px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.4);
-}
-
-.dark .bento-card:hover {
-  border-color: #443E38;
-  box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.8), 0 2px 8px rgba(0, 0, 0, 0.5);
-}
-
-.dark input:not([type="checkbox"]):not([type="radio"]),
-.dark textarea,
-.dark select {
-  color-scheme: dark;
-}
-
-.dark ::-webkit-scrollbar-track {
-  background: #121212;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #333333;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #444444;
-}
-
-/* Pulse animation for active filming/glow items */
-@keyframes falconGlow {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.02);
+  .dialog { @apply m-auto w-[calc(100%-2rem)] p-0 bg-card text-ink border border-line rounded-xl; max-height: min(92dvh, 860px); box-shadow: 0 24px 60px rgb(0 0 0 / 0.28); }
+  .dialog::backdrop { background: rgb(15 13 11 / 0.55); }
+  @media (max-width: 639px) {
+    .dialog { @apply w-full max-w-none mb-0 rounded-b-none; }
   }
 }
 
-.glow-falcon {
-  animation: falconGlow 3s infinite ease-in-out;
+/* The falcon mark as a shape that takes any colour. */
+.falcon-mark {
+  -webkit-mask: url('/falcon-logo.png') center / contain no-repeat;
+  mask: url('/falcon-logo.png') center / contain no-repeat;
+}
+
+/* "none", not a tiny duration: a duration on every element animates inherited colours and leaves text stuck on the old theme. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
 }

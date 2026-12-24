@@ -1,31 +1,26 @@
 import './globals.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Alexandria, IBM_Plex_Sans_Arabic } from 'next/font/google';
+
+const body = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap' });
+const display = Alexandria({ subsets: ['arabic', 'latin'], variable: '--font-display', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'FALCON HQ — Ideas, Scripts & Growth Workspace',
-  description: 'المساحة التشغيلية لتطوير أفكار وسكريبتات ومبيعات براند Falcon',
+  title: 'Falcon HQ',
+  description: 'أفكار وسكريبتات ومبيعات فالكون',
+  robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: 'Falcon HQ', statusBarStyle: 'default' },
+  icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#D4331C',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
-        <meta name="theme-color" content="#F8F5F0" />
-      </head>
-      <body className="bg-sand-100 text-charcoal min-h-screen antialiased selection:bg-falcon-50 selection:text-falcon-600">
-        {children}
-      </body>
+    <html lang="ar" dir="rtl" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
+      <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
 }
