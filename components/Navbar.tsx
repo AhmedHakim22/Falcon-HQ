@@ -3,8 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronsUpDown, Clapperboard, Download, FileText, House, Lightbulb, ListChecks, LogOut, Menu, MessageSquare, Moon, Plus,
-  Sun, Target, Trash2, TrendingUp, Upload,
+  Smartphone, Sun, Target, Trash2, TrendingUp, Upload,
 } from 'lucide-react';
+import { InstallApp } from './InstallApp';
 import { Dialog } from './ui';
 
 export type Tab = 'home' | 'ideas' | 'pipeline' | 'scripts' | 'tasks' | 'scratchpad' | 'results' | 'gamification';
@@ -42,6 +43,7 @@ function AccountItems({ done, ...p }: NavbarProps & { done: () => void }) {
   const run = (f: () => void) => () => { done(); f(); };
   return (
     <>
+      <InstallApp>{(install) => <button className={row} onClick={install}><Smartphone className="w-4 h-4" />نزّل التطبيق</button>}</InstallApp>
       <button className={row} onClick={p.onToggleTheme}>
         {p.theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}{p.theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الليلي'}
       </button>
@@ -84,27 +86,27 @@ export function Navbar(props: NavbarProps) {
 
   const brand = (
     <button onClick={() => setActiveTab('home')} className="flex items-center gap-2 font-display font-bold text-lg text-white" dir="ltr" aria-label="Falcon HQ، الرئيسية">
-      <span className="falcon-mark block w-10 h-10 bg-white" />Falcon HQ
+      <span className="falcon-mark block w-10 h-10 bg-white" /><span className="rail:hidden">Falcon HQ</span>
     </button>
   );
 
   return (
     <>
       {/* Computer and tablet: the side of the case */}
-      <aside className="on-frame hidden md:flex sticky top-0 h-dvh w-52 lg:w-60 shrink-0 flex-col p-4 text-white">
-        {brand}
-        <button onClick={onOpenQuickCapture} className="btn-solid mt-5 h-12 w-full text-base"><Plus className="w-5 h-5" />فكرة جديدة</button>
-        <nav aria-label="أقسام الموقع" className="mt-5 flex-1 overflow-y-auto space-y-1">
+      <aside className="on-frame hidden md:flex sticky top-0 z-30 h-dvh w-[calc(5rem+max(0.5rem,env(safe-area-inset-right)))] xl:w-60 shrink-0 flex-col items-center xl:items-stretch p-2 xl:p-4 pt-[max(1rem,env(safe-area-inset-top))] short:pt-2 ps-[max(0.5rem,env(safe-area-inset-right))] xl:ps-4 text-white">
+        <div className="short:hidden">{brand}</div>
+        <button onClick={onOpenQuickCapture} className="btn-solid mt-4 short:mt-0 xl:mt-5 h-12 w-full px-2 text-base rail:text-sm rail:gap-1"><Plus className="w-5 h-5" />فكرة<span className="rail:sr-only">جديدة</span></button>
+        <nav aria-label="أقسام الموقع" className="mt-3 xl:mt-5 w-full flex-1 min-h-0 overflow-y-auto space-y-1">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => setActiveTab(id)} aria-current={activeTab === id ? 'page' : undefined}
-              className={`w-full flex items-center gap-3 h-11 px-3 rounded-md text-base transition-colors ${activeTab === id ? 'bg-page text-ink font-semibold' : 'hover:bg-white/15'}`}>
-              <Icon className={`w-5 h-5 ${activeTab === id ? 'text-brand-ink' : ''}`} strokeWidth={1.75} />{label}
+              className={`w-full flex items-center gap-3 h-11 px-3 rounded-md text-base rail:flex-col rail:justify-center rail:gap-1 rail:h-[3.75rem] short:!h-10 rail:px-0 rail:text-xs transition-colors ${activeTab === id ? 'bg-page text-ink font-semibold' : 'hover:bg-white/15'}`}>
+              <Icon className={`w-5 h-5 ${activeTab === id ? 'text-brand-ink' : ''}`} strokeWidth={1.75} /><span className="short:sr-only">{label}</span>
             </button>
           ))}
         </nav>
         {sync}
-        <div ref={account} className="relative mt-1">
-          <button onClick={() => setMenu(!menu)} aria-expanded={menu} className="w-full flex items-center justify-between h-11 px-3 rounded-md text-base hover:bg-white/15">
+        <div ref={account} className="relative w-full mt-1">
+          <button onClick={() => setMenu(!menu)} aria-expanded={menu} className="w-full flex items-center justify-between rail:justify-center gap-1 h-11 px-3 rail:px-0 rounded-md text-base rail:text-sm hover:bg-white/15">
             {currentUser}<ChevronsUpDown className="w-4 h-4" />
           </button>
           {menu && (
@@ -116,14 +118,14 @@ export function Navbar(props: NavbarProps) {
       </aside>
 
       {/* Phone */}
-      <header className="on-frame md:hidden flex items-center justify-between gap-2 px-4 h-14 text-white">
+      <header className="on-frame md:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-4 h-[var(--bar)] pt-[env(safe-area-inset-top)] bg-frame text-white">
         {brand}
         <div className="flex items-center gap-1">
           {sync}
           <button onClick={onOpenQuickCapture} className="btn-solid px-3"><Plus className="w-4 h-4" />فكرة</button>
         </div>
       </header>
-      <nav aria-label="أقسام الموقع" className="md:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 bg-card border-t border-line pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="أقسام الموقع" className="phone-nav md:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 bg-card border-t border-line pb-[env(safe-area-inset-bottom)]">
         {TABS.filter((t) => ON_PHONE.includes(t.id)).map(({ id, label, icon: Icon }) => (
           <button key={id} onClick={() => setActiveTab(id)} aria-current={activeTab === id ? 'page' : undefined}
             className={`flex flex-col items-center justify-center gap-0.5 h-16 text-xs ${activeTab === id ? 'text-brand-ink font-semibold' : 'text-soft'}`}>

@@ -64,7 +64,7 @@ export function AskHost() {
 /** Title of a screen, written on the red frame. */
 export function PageHeader({ title, note, children }: { title: string; note?: string; children?: React.ReactNode }) {
   return (
-    <header className="on-frame flex flex-wrap items-end justify-between gap-x-4 gap-y-3 px-4 md:px-7 pt-4 md:pt-8 pb-5 text-white">
+    <header className="on-frame flex flex-wrap items-end justify-between gap-x-4 gap-y-3 px-4 md:px-5 xl:px-7 pt-4 md:pt-6 xl:pt-8 pb-5 text-white">
       <div>
         <h1 className="text-xl md:text-2xl font-bold">{title}</h1>
         {note && <p className="mt-0.5 text-sm">{note}</p>}
@@ -76,7 +76,7 @@ export function PageHeader({ title, note, children }: { title: string; note?: st
 
 /** The screen inside the case: everything you work on sits here. */
 export function Sheet({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`flex-1 bg-page rounded-t-case md:rounded-case p-4 md:p-7 pb-28 md:pb-7 ${className}`}>{children}</div>;
+  return <div className={`flex-1 bg-page rounded-t-case md:rounded-case p-4 md:p-5 xl:p-7 pb-[calc(var(--nav)+3rem)] md:pb-5 xl:pb-7 ${className}`}>{children}</div>;
 }
 
 export function Empty({ text, action, onAction }: { text: string; action?: string; onAction?: () => void }) {
@@ -96,7 +96,7 @@ export function Choice<T extends string>({ label, value, options, onChange }: {
     <div role="group" aria-label={label} className="inline-flex max-w-full overflow-x-auto p-1 gap-1 rounded-md bg-sunk">
       {options.map(([id, text]) => (
         <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}
-          className={`h-9 md:h-8 px-3 rounded text-sm whitespace-nowrap transition-colors ${value === id ? 'bg-card text-ink font-medium shadow-[0_0_0_1px_rgb(var(--line))]' : 'text-soft hover:text-ink'}`}>
+          className={`h-10 mouse:h-8 px-3 rounded text-sm whitespace-nowrap transition-colors ${value === id ? 'bg-card text-ink font-medium shadow-[0_0_0_1px_rgb(var(--line))]' : 'text-soft hover:text-ink'}`}>
           {text}
         </button>
       ))}

@@ -20,7 +20,12 @@
     --warn-ink: 135 84 0;
     --warn-tint: 251 239 214;
     color-scheme: light;
+    /* The phone's top and bottom bars, with the notch and the home line. */
+    --bar: calc(3.5rem + env(safe-area-inset-top));
+    --nav: calc(4rem + env(safe-area-inset-bottom));
   }
+  html[data-keyboard] { --nav: 0px; }
+  html[data-keyboard] .phone-nav { display: none; }
   .dark {
     --frame: 150 33 16;
     --page: 23 22 20;
@@ -43,6 +48,8 @@
   html { scrollbar-gutter: stable; }
   html:has(dialog[open]) { overflow: hidden; }
   body { @apply bg-frame text-ink font-sans text-sm; -webkit-tap-highlight-color: transparent; }
+  /* Installed on an iPhone or iPad, the page runs under the clock. Keep that strip red. */
+  body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top); background: rgb(var(--frame)); z-index: 45; }
   h1, h2, h3 { @apply font-display font-semibold; text-wrap: balance; }
   button, select, label[for], summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
@@ -56,7 +63,7 @@
 @layer components {
   .card { @apply bg-card border border-line rounded-lg; }
 
-  .btn { @apply inline-flex items-center justify-center gap-2 h-11 md:h-10 px-4 rounded-md text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-45; }
+  .btn { @apply inline-flex items-center justify-center gap-2 h-11 mouse:h-10 px-4 rounded-md text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-45; }
   .btn-primary { @apply btn bg-brand text-white enabled:hover:bg-brand-dark; }
   .btn-quiet { @apply btn border border-line bg-card text-ink enabled:hover:bg-sunk; }
   /* On the red frame */
@@ -64,10 +71,10 @@
   .btn-outline { @apply btn border border-white/60 text-white enabled:hover:bg-white/15; }
   .on-frame :focus-visible { outline-color: #fff; }
 
-  .btn-text { @apply inline-flex items-center gap-1 min-h-11 md:min-h-0 text-sm font-medium text-brand-ink hover:underline underline-offset-4; }
-  .btn-icon { @apply inline-flex items-center justify-center h-11 w-11 md:h-9 md:w-9 shrink-0 rounded-md text-soft hover:text-ink hover:bg-sunk transition-colors; }
+  .btn-text { @apply inline-flex items-center gap-1 min-h-11 mouse:min-h-0 text-sm font-medium text-brand-ink hover:underline underline-offset-4; }
+  .btn-icon { @apply inline-flex items-center justify-center h-11 w-11 mouse:h-9 mouse:w-9 shrink-0 rounded-md text-soft hover:text-ink hover:bg-sunk transition-colors; }
 
-  .field { @apply w-full min-h-11 px-3 py-2 rounded-md bg-card border border-line text-base md:text-sm text-ink; }
+  .field { @apply w-full min-h-11 px-3 py-2 rounded-md bg-card border border-line text-base mouse:text-sm text-ink; }
   .field:focus { @apply border-brand-ink; outline: 1px solid rgb(var(--brand-ink)); }
   textarea.field { field-sizing: content; resize: vertical; }
   .label { @apply block mb-1.5 text-sm font-medium text-ink; }
@@ -79,6 +86,11 @@
   @media (max-width: 639px) {
     .dialog { @apply w-full max-w-none mb-0 rounded-b-none; }
   }
+}
+
+@layer utilities {
+  /* A pasted link has no spaces. Unlike the default, this also stops it from widening the column it sits in. */
+  .break-words { overflow-wrap: anywhere; }
 }
 
 /* The falcon mark as a shape that takes any colour. */

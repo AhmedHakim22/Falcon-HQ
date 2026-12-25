@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navbar, Tab } from '@/components/Navbar';
+import { Navbar } from '@/components/Navbar';
 import { BentoGridHome } from '@/components/BentoGridHome';
 import { IdeaBankView } from '@/components/IdeaBankView';
 import { PipelineView } from '@/components/PipelineView';
@@ -26,15 +26,26 @@ import { streak, weekPoints, weeklyQuests, weeklyRevenue } from '@/lib/insights'
 import { readShared, Shared } from '@/lib/share';
 import { supabase } from '@/lib/supabaseClient';
 import { clearPendingVoice } from '@/lib/sync/blobStore';
+import { isInstalledApp } from '@/lib/install';
 import { formatLocalDate, todayView } from '@/lib/taskWeekUtils';
 import type { MemberName } from '@/lib/types';
 import { Falcon, useFalcon } from '@/lib/useFalcon';
+import { useKeyboardOpen } from '@/lib/useKeyboardOpen';
+import { useTab } from '@/lib/useTab';
 
 const THEME_KEY = 'falcon_theme_v1';
+
+/** Also colours the phone's status bar to match the frame. */
+function applyTheme(dark: boolean) {
+  document.documentElement.classList.toggle('dark', dark);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#962110' : '#D4331C');
+}
 
 export default function FalconHQApp() {
   const [auth, setAuth] = useState<AuthState>({ status: 'loading' });
   const [shared, setShared] = useState<Shared | null>(null);
+  const [shortcut, setShortcut] = useState<string | null>(null);
+  useKeyboardOpen();
 
   const check = useCallback(async () => {
     const member = await currentMember();
@@ -43,12 +54,15 @@ export default function FalconHQApp() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', localStorage.getItem(THEME_KEY) === 'dark');
+    applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
     // Read before sign-in so a shared link survives the login screen.
     const incoming = readShared(window.location.search);
     if (incoming) setShared(incoming);
+    setShortcut(new URLSearchParams(window.location.search).get('open'));
     if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
     void check();
+    // An installed app may ask the phone not to clear edits that are still waiting for a connection.
+    if (isInstalledApp()) void navigator.storage?.persist?.();
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => {});
     const sub = supabase?.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') setAuth({ status: 'out' });
@@ -59,25 +73,25 @@ export default function FalconHQApp() {
   if (auth.status === 'loading')
     return <div role="status" className="min-h-dvh grid place-items-center"><span className="falcon-mark w-24 h-24 bg-white" /><span className="sr-only">بيفتح</span></div>;
   if (auth.status === 'out') return <LoginScreen onSignedIn={check} />;
-  return <Workspace member={auth.member} shared={shared} onSharedDone={() => setShared(null)} />;
+  return <Workspace member={auth.member} shared={shared} shortcut={shortcut} onSharedDone={() => setShared(null)} />;
 }
 
-function Workspace({ member, shared, onSharedDone }: { member: MemberName; shared: Shared | null; onSharedDone: () => void }) {
+function Workspace({ member, ...rest }: { member: MemberName; shared: Shared | null; shortcut: string | null; onSharedDone: () => void }) {
   const { falcon, state } = useFalcon(member);
   if (!falcon) return null;
-  return <App member={member} falcon={falcon} state={state} shared={shared} onSharedDone={onSharedDone} />;
+  return <App member={member} falcon={falcon} state={state} {...rest} />;
 }
 
-function App({ member, falcon, state, shared, onSharedDone }: {
-  member: MemberName; falcon: Falcon; state: ReturnType<typeof useFalcon>['state']; shared: Shared | null; onSharedDone: () => void;
+function App({ member, falcon, state, shared, shortcut, onSharedDone }: {
+  member: MemberName; falcon: Falcon; state: ReturnType<typeof useFalcon>['state']; shared: Shared | null; shortcut: string | null; onSharedDone: () => void;
 }) {
   const { store } = falcon;
   const { ideas, scripts, business_outcomes: outcomes, xp_ledger: events, chat_messages: chat } = state;
   const settings = store.settings();
 
-  const [tab, setTab] = useState<Tab>('home');
+  const [tab, setTab] = useTab(shortcut === 'tasks' || shortcut === 'scratchpad' ? shortcut : undefined);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'));
-  const [captureOpen, setCaptureOpen] = useState(!!shared);
+  const [captureOpen, setCaptureOpen] = useState(!!shared || shortcut === 'idea');
   const [ratingId, setRatingId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [scriptId, setScriptId] = useState<string | null>(null);
@@ -160,13 +174,13 @@ function App({ member, falcon, state, shared, onSharedDone }: {
             const next = theme === 'dark' ? 'light' : 'dark';
             setTheme(next);
             localStorage.setItem(THEME_KEY, next);
-            document.documentElement.classList.toggle('dark', next === 'dark');
+            applyTheme(next === 'dark');
           }}
           onDownloadBackup={downloadBackup} onRestoreBackup={restoreBackup} onOpenTrashBin={() => setTrashOpen(true)}
           deletedCount={deleted.ideas.length + deleted.scripts.length + deleted.tasks.length}
         />
 
-        <main className="flex-1 min-w-0 flex flex-col min-h-[calc(100dvh-3.5rem)] md:min-h-dvh md:pe-3 md:pb-3">
+        <main className={`flex-1 min-w-0 flex flex-col md:pt-[env(safe-area-inset-top)] md:pe-[max(0.75rem,env(safe-area-inset-left))] md:pb-3 ${tab === 'scratchpad' ? 'h-[calc(100dvh-var(--bar))] md:h-dvh' : 'min-h-[calc(100dvh-var(--bar))] md:min-h-dvh'}`}>
           {tab === 'home' && (
             <BentoGridHome ideas={liveIdeas} scripts={liveScripts} outcomes={outcomes} quests={quests} revenue={revenue}
               week={{ current: week.current, target: settings.weeklyTargetXp }} streakDays={streakDays}

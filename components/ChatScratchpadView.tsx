@@ -47,8 +47,8 @@ export function ChatScratchpadView({
   return (
     <>
       <PageHeader title="الشات" />
-      <Sheet className="!p-0 !pb-16 md:!pb-0 flex flex-col overflow-hidden h-[calc(100dvh-7.9rem)] md:h-auto md:max-h-[calc(100dvh-7.5rem)] !flex-none md:min-h-[calc(100dvh-7.5rem)]">
-        <div ref={streamRef} className="flex-1 overflow-y-auto p-4 md:p-7">
+      <Sheet className="!p-0 !pb-[var(--nav)] md:!pb-0 flex flex-col min-h-0 overflow-hidden">
+        <div ref={streamRef} className="flex-1 overflow-y-auto p-4 md:p-5 xl:p-7">
           {thoughts.length === 0 && <Empty text="اكتب أو سجل أي حاجة تيجي على بالك، وحوّلها بعدين لفكرة أو مهمة." />}
           <ol className="max-w-3xl mx-auto space-y-5">
             {thoughts.map((item) => {
@@ -63,11 +63,11 @@ export function ChatScratchpadView({
                   <div className="flex items-center gap-3 text-xs text-soft">
                     {item.convertedTo ? <span className="py-2">{item.convertedTo.type === 'idea' ? 'بقت فكرة' : 'بقت مهمة'}</span> : (
                       <>
-                        <button onClick={() => onConvertToIdea(item)} className="py-2.5 md:py-1.5 hover:text-ink hover:underline underline-offset-4">خليها فكرة</button>
-                        <button onClick={() => onConvertToTask(item)} className="py-2.5 md:py-1.5 hover:text-ink hover:underline underline-offset-4">خليها مهمة</button>
+                        <button onClick={() => onConvertToIdea(item)} className="py-2.5 mouse:py-1.5 hover:text-ink hover:underline underline-offset-4">خليها فكرة</button>
+                        <button onClick={() => onConvertToTask(item)} className="py-2.5 mouse:py-1.5 hover:text-ink hover:underline underline-offset-4">خليها مهمة</button>
                       </>
                     )}
-                    <button aria-label="امسح الرسالة" title="امسح" onClick={async () => { if (await ask('الرسالة دي هتتمسح ومش هترجع.', 'امسحها')) onDeleteThought(item.id); }} className="p-2.5 md:p-1.5 hover:text-ink"><Trash2 className="w-4 h-4" /></button>
+                    <button aria-label="امسح الرسالة" title="امسح" onClick={async () => { if (await ask('الرسالة دي هتتمسح ومش هترجع.', 'امسحها')) onDeleteThought(item.id); }} className="p-2.5 mouse:p-1.5 hover:text-ink"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </li>
               );
@@ -82,7 +82,7 @@ export function ChatScratchpadView({
             ) : (
               <>
                 <button type="button" onClick={startRecording} className="btn-quiet px-3" aria-label="سجل رسالة صوتية" title="سجل"><Mic className="w-5 h-5" /></button>
-                <input dir="auto" aria-label="الرسالة" value={inputText} onChange={(e) => setInputText(e.target.value)} placeholder="اكتب رسالة" className="field flex-1" />
+                <input dir="auto" aria-label="الرسالة" value={inputText} onChange={(e) => setInputText(e.target.value)} placeholder="اكتب رسالة" enterKeyHint="send" className="field flex-1" />
                 <button type="submit" disabled={!inputText.trim()} className="btn-primary px-3" aria-label="ابعت" title="ابعت"><SendHorizontal className="w-5 h-5 -scale-x-100" /></button>
               </>
             )}

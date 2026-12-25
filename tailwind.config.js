@@ -1,3 +1,5 @@
+const plugin = require('tailwindcss/plugin');
+
 /** @type {import('tailwindcss').Config} */
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
@@ -25,5 +27,12 @@ module.exports = {
       fontFamily: { sans: ['var(--font-body)', 'system-ui', 'sans-serif'], display: ['var(--font-display)', 'var(--font-body)', 'sans-serif'] },
     },
   },
-  plugins: [],
+  plugins: [plugin(({ addVariant }) => {
+    // Small controls are for a mouse. A tablet is as wide as a laptop but is used with a finger.
+    addVariant('mouse', '@media (min-width: 768px) and (pointer: fine)');
+    // Tablet: the side of the case shrinks to a rail so the work gets the width.
+    addVariant('rail', '@media (min-width: 768px) and (max-width: 1279.98px)');
+    // A phone on its side.
+    addVariant('short', '@media (min-width: 768px) and (max-height: 500px)');
+  })],
 };

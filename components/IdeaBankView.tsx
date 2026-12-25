@@ -68,7 +68,7 @@ export function IdeaBankView({ ideas, scriptedIdeaIds, onOpenQuickCapture, onOpe
           ? <Empty text="مفيش فكرة بالمواصفات دي." action="اعرض كل الأفكار" onAction={() => { setQuery(''); setType('all'); setStatus('all'); }} />
           : <Empty text="لسه مفيش أفكار." action="سجل أول فكرة" onAction={onOpenQuickCapture} />)}
 
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((idea) => {
             const score = idea.totalPriorityScore;
             return (

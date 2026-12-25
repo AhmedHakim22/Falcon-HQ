@@ -48,7 +48,7 @@ export function TasksView({ tasks, onAddTask, onUpdateTaskStatus, onDeleteTask, 
     const done = t.status === 'done';
     return (
       <button role="checkbox" aria-checked={done} aria-label={t.title} onClick={() => onUpdateTaskStatus(t.id, done ? 'todo' : 'done')}
-        className="shrink-0 -m-2 p-2 md:-m-1 md:p-1">
+        className="shrink-0 -m-2 p-2 mouse:-m-1 mouse:p-1">
         <span className={`grid place-items-center w-6 h-6 rounded border-2 ${done ? 'bg-money-ink border-money-ink text-card' : 'border-soft hover:border-ink'}`}>{done && <Check className="w-4 h-4" strokeWidth={3} />}</span>
       </button>
     );

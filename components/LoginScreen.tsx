@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Smartphone } from 'lucide-react';
 import { signIn } from '@/lib/auth';
+import { InstallApp } from './InstallApp';
 
 export function LoginScreen({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
   const [username, setUsername] = useState('');
@@ -22,9 +23,9 @@ export function LoginScreen({ onSignedIn }: { onSignedIn: () => Promise<boolean>
   };
 
   return (
-    <main className="relative overflow-hidden min-h-dvh grid place-items-center p-4">
+    <main className="relative overflow-hidden min-h-dvh grid place-content-center justify-items-center gap-5 p-4">
       <span aria-hidden className="falcon-mark absolute -top-40 -end-40 w-[52rem] h-[52rem] bg-black/10 -scale-x-100" />
-      <form onSubmit={submit} className="relative w-full max-w-sm bg-card rounded-case p-7 space-y-5">
+      <form onSubmit={submit} className="relative w-[calc(100vw-2rem)] max-w-sm bg-card rounded-case p-7 space-y-5">
         <h1 className="flex items-center gap-2 text-xl font-bold" dir="ltr"><span aria-hidden className="falcon-mark w-12 h-12 bg-brand" />Falcon HQ</h1>
         <div>
           <label htmlFor="username" className="label">اسم المستخدم</label>
@@ -42,8 +43,10 @@ export function LoginScreen({ onSignedIn }: { onSignedIn: () => Promise<boolean>
           </div>
         </div>
         {error && <p role="alert" className="text-sm font-medium text-brand-ink">{error}</p>}
-        <button type="submit" disabled={busy} className="btn-primary w-full h-12 md:h-12 text-base">{busy && <Loader2 className="w-4 h-4 animate-spin" />}دخول</button>
+        <button type="submit" disabled={busy} className="btn-primary w-full h-12 text-base">{busy && <Loader2 className="w-4 h-4 animate-spin" />}دخول</button>
       </form>
+      {/* Before signing in: on an iPhone the installed app keeps its own sign-in. */}
+      <InstallApp>{(install) => <button onClick={install} className="on-frame btn-outline relative mouse:hidden"><Smartphone className="w-4 h-4" />نزّل التطبيق</button>}</InstallApp>
     </main>
   );
 }

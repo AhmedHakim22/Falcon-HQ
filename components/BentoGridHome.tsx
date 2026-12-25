@@ -6,6 +6,7 @@ import { resolveIdeaType } from '@/lib/types';
 import { count, dayName, days, egp, num, orders, scriptName } from '@/lib/format';
 import { formatSpeakingTime } from '@/lib/frameworks';
 import type { Tab } from './Navbar';
+import { InstallCard } from './InstallApp';
 import { Empty, Progress, Sheet } from './ui';
 
 interface Props {
@@ -69,7 +70,7 @@ export function BentoGridHome(p: Props) {
 
   return (
     <>
-      <section aria-label="الخطوة الجاية" className="on-frame relative overflow-hidden px-4 md:px-7 pt-6 md:pt-12 pb-8 md:pb-12 text-white">
+      <section aria-label="الخطوة الجاية" className="on-frame relative overflow-hidden px-4 md:px-5 xl:px-7 pt-6 md:pt-10 xl:pt-12 pb-8 md:pb-10 xl:pb-12 text-white">
         <span aria-hidden className="falcon-mark absolute -end-10 md:end-0 -top-10 md:-top-24 w-72 h-72 md:w-[30rem] md:h-[30rem] bg-black/10 -scale-x-100" />
         <div className="relative max-w-3xl">
           <h1 className="text-2xl lg:text-3xl font-bold break-words line-clamp-4">{step.title}</h1>
@@ -79,6 +80,7 @@ export function BentoGridHome(p: Props) {
       </section>
 
       <Sheet className="space-y-5">
+        <InstallCard />
         <button onClick={() => onNavigateToTab('pipeline')} aria-label="افتح خط الإنتاج" className="card w-full grid grid-cols-5 divide-x divide-x-reverse divide-line hover:border-soft transition-colors">
           {STAGES.map(([label, statuses]) => {
             const n = videos.filter((i) => statuses.includes(i.status)).length;
@@ -130,7 +132,7 @@ export function BentoGridHome(p: Props) {
           </section>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-5">
+        <div className="grid md:grid-cols-2 gap-5">
           <section className="card p-5">
             <h2 className="text-base">جاهز للتصوير</h2>
             {ready.length ? (

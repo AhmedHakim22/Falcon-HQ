@@ -28,9 +28,9 @@ export function SyncBadge({ sync, onRetry, onDiscard }: { sync: SyncStatus; onRe
   return (
     <>
       <button onClick={() => setOpen(true)} title={text}
-        className={`flex items-center gap-3 h-11 px-3 rounded-md text-sm ${problem ? 'bg-white text-[#a82813] font-semibold' : 'text-white hover:bg-white/15'}`}>
+        className={`flex items-center gap-3 h-11 px-3 rounded-md text-sm rail:w-full rail:flex-col rail:justify-center rail:gap-1 rail:h-auto rail:min-h-11 rail:px-1 rail:py-2 rail:text-xs rail:text-center ${problem ? 'bg-white text-[#a82813] font-semibold' : 'text-white hover:bg-white/15'}`}>
         <Icon className={`w-4 h-4 shrink-0 ${spinning ? 'animate-spin' : ''}`} />
-        <span role="status" className={problem ? '' : 'sr-only md:not-sr-only'}>{text}{sync.pending ? ` (${sync.pending})` : ''}</span>
+        <span role="status" className={problem ? '' : 'sr-only xl:not-sr-only'}>{text}{sync.pending ? ` (${sync.pending})` : ''}</span>
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title={text}>
         <p>{detail}</p>

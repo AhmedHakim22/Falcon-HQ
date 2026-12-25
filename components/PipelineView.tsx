@@ -69,10 +69,10 @@ export function PipelineView({ ideas, scripts, onOpenScript, onSetStatus, onPlan
           </div>
         </div>
         {s.id !== 'published' && (
-          <label className={`flex items-center justify-between gap-2 text-xs ${overdue ? 'text-brand-ink font-semibold' : 'text-soft'}`}>
+          <label className={`flex flex-wrap items-center justify-between gap-x-2 text-xs ${overdue ? 'text-brand-ink font-semibold' : 'text-soft'}`}>
             <span className="whitespace-nowrap">{overdue ? 'فات ميعاده' : 'النشر'}<span className="sr-only"> {idea.title}</span></span>
             <input type="date" value={idea.plannedPublishDate ?? ''} onChange={(e) => onPlan(idea.id, e.target.value || undefined)}
-              className="min-w-0 h-11 md:h-8 px-2 rounded bg-sunk text-ink" />
+              className="grow min-w-0 max-w-44 h-11 mouse:h-8 px-2 rounded bg-sunk text-ink text-base mouse:text-xs" />
           </label>
         )}
         {s.next && (
@@ -90,15 +90,15 @@ export function PipelineView({ ideas, scripts, onOpenScript, onSetStatus, onPlan
         <button onClick={() => setOffset(offset + 1)} aria-label="الأسبوع اللي بعده" className="btn-outline px-3"><ChevronLeft className="w-4 h-4" /></button>
       </PageHeader>
       <Sheet className="space-y-7">
-        <ol aria-label="تقويم النشر" className="card overflow-hidden grid md:grid-cols-7 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-line">
+        <ol aria-label="تقويم النشر" className="card overflow-hidden grid lg:grid-cols-7 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-line">
           {days.map((d) => (
             <li key={d.key} aria-current={d.key === today ? 'date' : undefined}
-              className={`flex md:block items-start gap-3 px-3 py-2 md:p-2.5 md:min-h-32 ${d.key === today ? 'bg-brand-tint' : ''}`}>
-              <span className="w-24 md:w-auto shrink-0 flex md:justify-between items-baseline gap-2">
+              className={`flex lg:block items-start gap-3 px-3 py-2 lg:p-2.5 lg:min-h-32 ${d.key === today ? 'bg-brand-tint' : ''}`}>
+              <span className="w-24 lg:w-auto shrink-0 flex lg:justify-between items-baseline gap-2">
                 <span className={d.key === today ? 'font-semibold text-brand-ink' : 'text-soft'}>{d.name}</span>
                 <span className="font-display font-semibold">{d.day}</span>
               </span>
-              <span className="flex-1 min-w-0 md:block md:mt-2 space-y-1">
+              <span className="flex-1 min-w-0 lg:block lg:mt-2 space-y-1">
                 {d.items.map((i) => (
                   <button key={i.id} onClick={() => onOpenScript(i.id)}
                     className={`block w-full text-start px-2 py-1.5 rounded text-xs break-words ${i.status === 'published' ? 'bg-money-tint text-money-ink' : 'bg-ink text-page'}`}>
@@ -120,7 +120,7 @@ export function PipelineView({ ideas, scripts, onOpenScript, onSetStatus, onPlan
               </button>
             ))}
           </div>
-          <div className="grid lg:grid-cols-5 gap-4 items-start">
+          <div className="grid lg:grid-cols-5 gap-3 xl:gap-4 items-start">
             {STAGES.map((s) => {
               const items = inStage(s.id);
               const shown = open === s.id ? items : items.slice(0, FIRST);
@@ -128,9 +128,9 @@ export function PipelineView({ ideas, scripts, onOpenScript, onSetStatus, onPlan
                 <section key={s.id} className={`${stage === s.id ? '' : 'hidden'} lg:block min-w-0`} aria-label={s.label}>
                   <h2 className="hidden lg:flex items-baseline justify-between mb-3 pb-2 border-b-2 border-ink text-sm">{s.label}<span className="text-lg tabular-nums">{items.length}</span></h2>
                   {items.length === 0 && <p className="py-3 text-soft">{s.empty}</p>}
-                  <ul className="space-y-2">{shown.map((i) => card(i, s))}</ul>
+                  <ul className="grid sm:grid-cols-2 lg:grid-cols-1 gap-2">{shown.map((i) => card(i, s))}</ul>
                   {items.length > FIRST && (
-                    <button onClick={() => setOpen(open === s.id ? null : s.id)} className="btn-text mt-2 md:min-h-9">
+                    <button onClick={() => setOpen(open === s.id ? null : s.id)} className="btn-text mt-2 mouse:min-h-9">
                       {open === s.id ? 'اعرض أقل' : `اعرض الباقي (${items.length - FIRST})`}
                     </button>
                   )}
